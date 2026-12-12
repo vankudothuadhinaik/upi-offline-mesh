@@ -76,7 +76,9 @@ Out of scope for the current prototype: production identity enrollment and accou
 
 The `prod` profile does not register the demo seeding service, simulator API, dashboard views, or account-list routes. Server public-key discovery and bridge ingestion remain available. Tests verify that the production profile does not create the demo service or expose simulator routes.
 
-**Residual risks:** This single operator credential is not end-user authentication or role-based authorization. It does not bind account reads or simulated transactions to an authenticated owner. The local development key is public by design. This remains a release blocker for any shared or internet-facing environment.
+**Development account-view control:** The isolated `dev` profile optionally maps independent random tokens to demo VPAs. A token can issue only `GET /api/me/account` and `GET /api/me/transactions`; responses contain a safe summary and repository queries are scoped to that VPA. Operator credentials do not authenticate these routes, and the per-account token does not authenticate operator routes. The mapping is local static configuration, not proof of real account ownership.
+
+**Residual risks:** There is no secure owner enrollment, recovery, lifecycle, rate limiting, or production account authentication/authorization. The local development operator key is public by design. The config-mapped read-only demo feature does not satisfy the account-owner identity release gate; any shared or internet-facing deployment remains blocked.
 
 ### 8. Key compromise and operational security
 
@@ -92,7 +94,8 @@ The server keypair is generated at startup and held in process memory. Device pr
 | Payment nonce/expiry checks | Ingestion validation and tests | Implemented checks; operational assumptions remain |
 | Duplicate settlement controls | Redis claim, database uniqueness, locking and tests | Implemented controls; not a distributed-systems proof |
 | Operator API authentication | Constant-time operator key on operator routes | Implemented for local/demo operations; not end-user identity |
-| Account/transaction authorization | No role/ownership enforcement | **Missing — release blocker** |
+| Demo account read scoping | Dev-only config token; read-only, VPA-scoped summaries with tests | Implemented for isolated demo only |
+| Production account-owner authentication and authorization | No secure enrollment/recovery or production owner identity | **Missing — release blocker** |
 | Bridge-node authentication | Individual HMAC key, timestamp/body signature, Redis nonce guard | Implemented mechanism; manual key lifecycle and independent review remain |
 | Secure key provisioning/rotation | Startup-generated server key; no production KMS/HSM workflow | **Missing** |
 | Forward secrecy | No ephemeral key agreement demonstrated | **Missing** |

@@ -35,6 +35,8 @@ class ProductionProfileApiTest {
         mvc.perform(get("/api/server-key")).andExpect(status().isOk());
         mvc.perform(get("/api/accounts").header("X-Demo-Operator-Key", "production-test-only-key-at-least-32-bytes"))
                 .andExpect(status().isNotFound());
+        mvc.perform(get("/api/me/account").header("X-Demo-Account-Token", "account-token-at-least-32-bytes-long"))
+                .andExpect(status().isNotFound());
         mvc.perform(get("/api/mesh/state").header("X-Demo-Operator-Key", "production-test-only-key-at-least-32-bytes"))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/")).andExpect(status().isNotFound());
