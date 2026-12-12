@@ -19,6 +19,6 @@ public class AppConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new OperatorApiKeyInterceptor(operatorKey))
                 .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/server-key", "/api/bridge/ingest");
+                .excludePathPatterns("/api/server-key", "/api/bridge/ingest", "/api/me/**");
     }
 }

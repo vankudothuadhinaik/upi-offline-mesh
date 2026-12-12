@@ -7,7 +7,7 @@
 
 A Java and Spring Boot prototype for studying encrypted payment messages, simulated offline exchange, store-and-forward delivery, and idempotent settlement. It is a learning project, not a UPI implementation or a real payment service.
 
-> **Safety and scope:** The application has a development simulator and a production-profile bridge-ingestion path. Native Android, Bluetooth LE, and Wi-Fi Direct transport are not implemented. There is no NPCI or bank integration and no real money movement. Secure device enrollment, end-user identity, per-account authorization, operational key management, and independent security review remain incomplete. Run only in a local or isolated test environment; do not expose it publicly or use it for real payments. See [security issue #15](https://github.com/vankudothuadhinaik/upi-offline-mesh/issues/15).
+> **Safety and scope:** The application has a development simulator and a production-profile bridge-ingestion path. Native Android, Bluetooth LE, and Wi-Fi Direct transport are not implemented. There is no NPCI or bank integration and no real money movement. Development supports config-mapped, read-only demo account tokens, but secure enrollment, recovery, production end-user identity, operational key management, and independent security review remain incomplete. Run only in a local or isolated test environment; do not expose it publicly or use it for real payments. See [security issue #15](https://github.com/vankudothuadhinaik/upi-offline-mesh/issues/15).
 
 ## Visual overview
 
@@ -37,7 +37,7 @@ Device simulation                 Simulated bridge                Settlement ser
                                           │                                  └─ atomically update ledger
 ```
 
-The current mesh is server-side simulation. The bridge API is not a native radio transport, and the demo operator key is not user identity or account-level authorization.
+The current mesh is server-side simulation. The bridge API is not a native radio transport, and the demo operator key is not user identity. In `dev`, optional account tokens map to one seeded VPA and can only read a safe account summary and that account's transaction summaries; this static mapping is not secure account enrollment or production identity.
 
 ## Quick start
 
@@ -79,8 +79,10 @@ Keep `.env` out of version control. Bridge ingestion fails closed unless bridge 
 | `POST` | `/api/mesh/flush` | Development profile; operator key required |
 | `GET` | `/api/accounts` | Development profile; operator key required |
 | `GET` | `/api/transactions` | Development profile; operator key required |
+| `GET` | `/api/me/account` | Development profile; optional account token; own safe summary only |
+| `GET` | `/api/me/transactions` | Development profile; optional account token; own transaction summaries only |
 
-Demo endpoints are not registered in the production profile. Exact request/response schemas are available in Swagger UI when the local application is running.
+Demo endpoints, including `/api/me/*`, are not registered in the production profile. Configure local account credentials as a JSON object in `UPI_ACCOUNT_CREDENTIALS`, mapping unique random tokens of at least 32 bytes to seeded VPAs; send a token in `X-Demo-Account-Token`. Leave it empty to disable the account view. These credentials are for isolated demos only. Exact request/response schemas are available in Swagger UI when the local application is running.
 
 ## Verification evidence
 

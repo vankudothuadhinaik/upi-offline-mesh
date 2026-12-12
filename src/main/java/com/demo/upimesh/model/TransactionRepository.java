@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
     List<Transaction> findTop20ByOrderByIdDesc();
+    List<Transaction> findTop20BySenderVpaOrReceiverVpaOrderByIdDesc(String senderVpa, String receiverVpa);
     boolean existsByPacketHash(String packetHash);
     boolean existsByNonce(String nonce);
     long countByNonce(String nonce);
