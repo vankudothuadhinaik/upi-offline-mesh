@@ -10,7 +10,7 @@ Operator/demo REST routes require a configured `X-Demo-Operator-Key`. Bridge ing
 
 Implemented protocol mechanisms include hybrid encryption, AES-GCM integrity, signed payment instructions, timestamp/nonce validation, and duplicate-settlement controls. The server-side mesh is a simulation; native Bluetooth LE / Wi-Fi Direct transport and Android integration are not implemented.
 
-Out of scope for the current prototype: production identity enrollment, authenticated bridge transport, hardware-backed key storage, formal protocol verification, regulatory/payment-rail integration, and production deployment hardening.
+Out of scope for the current prototype: production identity enrollment and account ownership, secure bridge-key provisioning/rotation, hardware-backed key storage, formal protocol verification, regulatory/payment-rail integration, and production deployment hardening. The prototype does implement HMAC-authenticated bridge ingestion, but it does not implement native device transport or trusted enrollment.
 
 ## Assets
 

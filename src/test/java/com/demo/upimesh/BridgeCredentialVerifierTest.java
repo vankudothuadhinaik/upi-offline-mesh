@@ -80,6 +80,22 @@ class BridgeCredentialVerifierTest {
     }
 
     @Test
+    void rejectsSpoofedOrRevokedBridgeIdsBeforeClaimingNonce() throws Exception {
+        var values = valueOperations(true);
+        var redis = redis(values);
+        var configured = verifier(redis);
+        String timestamp = Long.toString(Instant.now().getEpochSecond());
+        String validSignature = signature(BODY, timestamp, 2);
+
+        assertFalse(configured.verify("bridge-b", timestamp, NONCE, validSignature, 2, BODY));
+
+        String otherBridgeSecret = Base64.getUrlEncoder().withoutPadding().encodeToString(SECRET);
+        var afterRevocation = new BridgeCredentialVerifier("bridge-b=" + otherBridgeSecret, redis);
+        assertFalse(afterRevocation.verify(BRIDGE, timestamp, NONCE, validSignature, 2, BODY));
+        verify(values, never()).setIfAbsent(anyString(), anyString(), any(Duration.class));
+    }
+
+    @Test
     void failsClosedWithoutConfiguredCredentialsOrReplayStore() {
         var empty = new BridgeCredentialVerifier("", mock(StringRedisTemplate.class));
         assertThrows(BridgeCredentialVerifier.AuthenticationNotConfiguredException.class,
